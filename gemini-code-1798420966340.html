@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAST SIGNAL — Регистрация на квест</title>
+  <style>
+    :root {
+      --bg: #070607;
+      --panel: #110b0c;
+      --panel-2: #190d10;
+      --red: #ff1e2d;
+      --red-dark: #7a0911;
+      --text: #f5ecec;
+      --muted: #a68d90;
+      --border: rgba(255, 30, 45, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at 50% 15%, #240609 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      z-index: 2;
+    }
+
+    .container {
+      width: min(1040px, 92vw);
+      margin: 0 auto;
+      padding: 28px 0 64px;
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Intro */
+    #intro {
+      position: fixed;
+      inset: 0;
+      background: #050405;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .pulse-ring {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 2px solid var(--red);
+      box-shadow: 0 0 35px rgba(255, 30, 45, 0.5), inset 0 0 25px rgba(255, 30, 45, 0.25);
+      animation: pulse 1.8s infinite;
+      margin-bottom: 24px;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      70% { transform: scale(1.22); opacity: 0.15; }
+      100% { transform: scale(0.92); opacity: 0.9; }
+    }
+
+    .intro-sub {
+      color: var(--muted);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .event-trigger {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 22px 42px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.25s ease;
+      box-shadow: 0 0 30px rgba(255, 30, 45, 0.18);
+    }
+    .event-trigger:hover {
+      border-color: var(--red);
+      box-shadow: 0 0 45px rgba(255, 30, 45, 0.45);
+      transform: translateY(-2px);
+    }
+    .event-trigger small {
+      display: block;
+      color: var(--muted);
+      letter-spacing: 0.22em;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .glitch {
+      font-size: clamp(28px, 6vw, 52px);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--red);
+      text-shadow: 2px 0 #7a0911, -2px 0 rgba(255, 255, 255, 0.2);
+      animation: glitch 3.2s infinite;
+    }
+    @keyframes glitch {
+      0%, 94%, 100% { transform: none; }
+      95% { transform: translate(-3px, 1px); }
+      97% { transform: translate(3px, -1px); }
+      98% { transform: translate(-2px, 0); }
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.16em; color: var(--red); font-size: 20px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    button:hover { border-color: var(--red); background: #260d12; }
+    button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+    button.primary:hover { background: #d61220; }
+    button.danger { background: #3b080d; border-color: #ff3b48; color: #ffd4d7; padding: 6px 12px; font-size: 13px; }
+    button.danger:hover { background: var(--red); color: #fff; }
+
+    /* Ticker */
+    .ticker {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #120608;
+      padding: 10px 0;
+      margin-bottom: 24px;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      color: var(--red);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      animation: marquee 18s linear infinite;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Cards & Grid */
+    .card {
+      background: linear-gradient(180deg, rgba(25, 13, 16, 0.92), rgba(12, 7, 9, 0.96));
+      border: 1px solid var(--border);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 20px; }
+
+    h1, h2, h3 { letter-spacing: 0.08em; }
+    h1 { font-size: clamp(24px, 4vw, 36px); margin-bottom: 10px; }
+    .muted { color: var(--muted); line-height: 1.55; }
+    .threat-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-left: 3px solid var(--red);
+      background: rgba(255, 30, 45, 0.08);
+      line-height: 1.6;
+    }
+
+    .stat-val { font-size: 26px; font-weight: 800; color: var(--red); margin-top: 6px; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid rgba(255, 30, 45, 0.18); }
+    th { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(460px, 100%);
+      background: #12090b;
+      border: 1px solid var(--red);
+      padding: 24px;
+      box-shadow: 0 0 50px rgba(255, 30, 45, 0.25);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs button { flex: 1; }
+    .tabs button.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%;
+      background: #090506;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: inherit;
+    }
+    .checkbox-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); margin: 12px 0 16px; }
+    .checkbox-row input { width: auto; margin-top: 2px; }
+    .error-msg { color: #ff6b75; font-size: 13px; min-height: 18px; margin-bottom: 10px; }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #1c070a;
+      border: 1px solid var(--red);
+      color: #fff;
+      padding: 12px 16px;
+      z-index: 80;
+      display: none;
+      max-width: 340px;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <!-- Вступительная анимация -->
+  <div id="intro">
+    <div class="pulse-ring"></div>
+    <div class="intro-sub">Входящий пакет данных</div>
+    <button class="event-trigger" id="openEventBtn">
+      <small>Ближайшее мероприятие</small>
+      <div class="glitch">LAST SIGNAL</div>
+    </button>
+  </div>
+
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">LAST SIGNAL</div>
+      <div class="actions">
+        <span id="sessionBadge" class="muted">Гость</span>
+        <button id="authOpenBtn" class="primary">Войти / Регистрация</button>
+        <button id="adminToggleBtn" style="display:none;">Админ-панель</button>
+        <button id="logoutBtn" style="display:none;">Выйти</button>
+      </div>
+    </div>
+
+    <div class="ticker">
+      <div class="ticker-track">
+        СВЯЗЬ ПРОПАЛА ПРОПАЛА СВЯЗБ........................................... &nbsp;&nbsp;&nbsp;
+        СВЯЗЬ ПРОПАЛА ПРОПАЛА СВЯЗБ...........................................
+      </div>
+    </div>
+
+    <!-- Описание квеста (активно после входа/регистрации) -->
+    <section class="card" id="questSection">
+      <h1>Ближайшее мероприятие: LAST SIGNAL</h1>
+      <p class="muted" id="questLockNote">
+        Войдите или зарегистрируйтесь через кнопку «Ближайшее мероприятие — LAST SIGNAL», чтобы открыть доступ к кнопке прохождения квеста.
+      </p>
+
+      <div id="questBrief" style="display:none;">
+        <div class="threat-box">
+          <strong>Главная угроза — ЭКЗЕМПЛЯР-01</strong><br />
+          Бывший пациент, подвергшийся эксперименту. Он реагирует на шум, свет и действия игроков. В начале его почти не видно.
+        </div>
+        <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap;">
+          <button class="primary" id="startQuestBtn">ПРОЙТИ КВЕСТ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Таймер, место сбора и счётчик -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="muted">До старта осталось</div>
+        <div class="stat-val" id="countdownVal">--:--:--:--</div>
+      </div>
+      <div class="card">
+        <div class="muted">Место сбора</div>
+        <div class="stat-val" id="meetingPointVal" style="font-size: 20px; color: var(--text);">Загрузка...</div>
+      </div>
+      <div class="card">
+        <div class="muted">Зарегистрировано игроков</div>
+        <div class="stat-val" id="playersCountVal">0</div>
+      </div>
+    </div>
+
+    <!-- Публичный список участников (админы исключены) -->
+    <section class="card">
+      <h2>Список зарегистрированных участников</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Ник Minecraft</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="publicPlayersBody">
+          <tr><td colspan="3" class="muted">Загрузка...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Админ-панель -->
+    <section class="card" id="adminPanel" style="display:none;">
+      <h2>Админ-панель (ivanship999)</h2>
+      <div class="grid-2" style="margin-top: 14px;">
+        <div class="field">
+          <label for="adminEventDate">Дата и время старта (ISO / локально)</label>
+          <input type="datetime-local" id="adminEventDate" />
+        </div>
+        <div class="field">
+          <label for="adminMeetingPoint">Место сбора</label>
+          <input type="text" id="adminMeetingPoint" placeholder="Например: Координаты / хаб сервера" />
+        </div>
+      </div>
+      <button class="primary" id="saveSettingsBtn">Сохранить настройки квеста</button>
+
+      <h3 style="margin-top: 24px;">Управление игроками (админы скрыты)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Ник Minecraft</th>
+            <th>Действие</th>
+          </tr>
+        </thead>
+        <tbody id="adminPlayersBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- Модалка входа / регистрации -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="tabs">
+        <button id="tabRegister" class="active">Регистрация</button>
+        <button id="tabLogin">Вход</button>
+      </div>
+
+      <form id="registerForm">
+        <div class="field">
+          <label for="regNick">Ник в Minecraft</label>
+          <input type="text" id="regNick" required minlength="3" maxlength="20" placeholder="Steve_01" />
+        </div>
+        <div class="field">
+          <label for="regPass1">Пароль</label>
+          <input type="password" id="regPass1" required minlength="6" />
+        </div>
+        <div class="field">
+          <label for="regPass2">Повторите пароль</label>
+          <input type="password" id="regPass2" required minlength="6" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="regAgree" required />
+          <span>Я принимаю условия участия, правила квеста и политику конфиденциальности.</span>
+        </label>
+        <div class="error-msg" id="authError"></div>
+        <div style="display:flex; gap:10px;">
+          <button type="submit" class="primary" style="flex:1;">Зарегистрироваться</button>
+          <button type="button" id="closeAuthModal">Закрыть</button>
+        </div>
+      </form>
+
+      <form id="loginForm" style="display:none;">
+        <div class="field">
+          <label for="loginNick">Ник в Minecraft</label>
+          <input type="text" id="loginNick" required />
+        </div>
+        <div class="field">
+          <label for="loginPass">Пароль</label>
+          <input type="password" id="loginPass" required />
+        </div>
+        <div class="error-msg" id="loginError"></div>
+        <div style="display:flex; gap:10px;">
+          <button type="submit" class="primary" style="flex:1;">Войти</button>
+          <button type="button" id="closeLoginModal">Закрыть</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модалка подтверждения кика -->
+  <div class="modal-backdrop" id="kickModal">
+    <div class="modal">
+      <h3>Подтверждение</h3>
+      <p class="muted" style="margin: 12px 0 18px;" id="kickModalText"></p>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="cancelKickBtn">Отмена</button>
+        <button class="danger" id="confirmKickBtn">КИКНУТЬ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка прохождения квеста -->
+  <div class="modal-backdrop" id="questModal">
+    <div class="modal">
+      <h3>ЭКЗЕМПЛЯР-01 — ПРОТОКОЛ</h3>
+      <p class="muted" style="margin: 12px 0 18px;">
+        Связь нестабильна. Не включайте лишний свет без необходимости и следите за шумом. Подключитесь к серверу квеста в указанное время.
+      </p>
+      <button class="primary" id="closeQuestModal">Понятно</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB_aaYCwOT6CMokCFG3jEkib2eqyyPIRTg",
+      authDomain: "last-signal-quest.firebaseapp.com",
+      projectId: "last-signal-quest",
+      storageBucket: "last-signal-quest.firebasestorage.app",
+      messagingSenderId: "460582096398",
+      appId: "1:460582096398:web:17827bd635c72bf6cef65f",
+      measurementId: "G-GH5PW6PDEH"
+    };
+
+    const ADMIN_NICK = "ivanship999";
+    const ADMIN_PASS = "ivansverdlov264MP";
+    const SESSION_KEY = "last_signal_session";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    if (location.protocol.startsWith("http")) {
+      try { getAnalytics(app); } catch (_) {}
+    }
+
+    const playersCol = collection(db, "players");
+    const settingsDoc = doc(db, "settings", "quest");
+
+    let currentSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    let targetTimestamp = Date.now() + 3 * 24 * 3600 * 1000;
+    let pendingKickNick = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 3600);
+    }
+
+    function isAdminUser(user) {
+      if (!user) return false;
+      return user.isAdmin === true || user.role === "admin" || user.nickname === ADMIN_NICK;
+    }
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function syncAuthUI() {
+      const loggedIn = Boolean(currentSession?.nickname);
+      const isAdmin = isAdminUser(currentSession);
+
+      $("sessionBadge").textContent = loggedIn
+        ? (isAdmin ? `ADMIN: ${currentSession.nickname}` : `Игрок: ${currentSession.nickname}`)
+        : "Гость";
+
+      $("authOpenBtn").style.display = loggedIn ? "none" : "inline-block";
+      $("logoutBtn").style.display = loggedIn ? "inline-block" : "none";
+      $("adminToggleBtn").style.display = isAdmin ? "inline-block" : "none";
+
+      $("questLockNote").style.display = loggedIn ? "none" : "block";
+      $("questBrief").style.display = loggedIn ? "block" : "none";
+
+      if (!isAdmin) $("adminPanel").style.display = "none";
+    }
+
+    // Intro -> Auth modal
+    $("openEventBtn").addEventListener("click", () => {
+      $("intro").classList.add("hidden");
+      if (!currentSession) $("authModal").classList.add("open");
+    });
+
+    $("authOpenBtn").addEventListener("click", () => $("authModal").classList.add("open"));
+    $("closeAuthModal").addEventListener("click", () => $("authModal").classList.remove("open"));
+    $("closeLoginModal").addEventListener("click", () => $("authModal").classList.remove("open"));
+
+    $("tabRegister").addEventListener("click", () => {
+      $("tabRegister").classList.add("active");
+      $("tabLogin").classList.remove("active");
+      $("registerForm").style.display = "block";
+      $("loginForm").style.display = "none";
+    });
+    $("tabLogin").addEventListener("click", () => {
+      $("tabLogin").classList.add("active");
+      $("tabRegister").classList.remove("active");
+      $("loginForm").style.display = "block";
+      $("registerForm").style.display = "none";
+    });
+
+    $("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("authError").textContent = "";
+      const nick = $("regNick").value.trim();
+      const p1 = $("regPass1").value;
+      const p2 = $("regPass2").value;
+
+      if (nick.toLowerCase() === ADMIN_NICK.toLowerCase()) {
+        $("authError").textContent = "Этот ник зарезервирован.";
+        return;
+      }
+      if (p1 !== p2) {
+        $("authError").textContent = "Пароли не совпадают.";
+        return;
+      }
+      if (!$("regAgree").checked) {
+        $("authError").textContent = "Нужно принять соглашение и политику конфиденциальности.";
+        return;
+      }
+
+      const ref = doc(db, "players", nick);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        $("authError").textContent = "Такой ник уже зарегистрирован.";
+        return;
+      }
+
+      const passwordHash = await sha256(p1);
+      const userData = { nickname: nick, passwordHash, role: "player", isAdmin: false, createdAt: serverTimestamp() };
+      await setDoc(ref, userData);
+
+      currentSession = { nickname: nick, role: "player", isAdmin: false };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+      $("authModal").classList.remove("open");
+      syncAuthUI();
+      showToast("Регистрация успешна!");
+    });
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginError").textContent = "";
+      const nick = $("loginNick").value.trim();
+      const pass = $("loginPass").value;
+
+      if (nick === ADMIN_NICK && pass === ADMIN_PASS) {
+        const adminData = { nickname: ADMIN_NICK, role: "admin", isAdmin: true, updatedAt: serverTimestamp() };
+        await setDoc(doc(db, "players", ADMIN_NICK), adminData, { merge: true });
+        currentSession = { nickname: ADMIN_NICK, role: "admin", isAdmin: true };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+        $("authModal").classList.remove("open");
+        syncAuthUI();
+        showToast("Вход в админ-аккаунт выполнен.");
+        return;
+      }
+
+      const ref = doc(db, "players", nick);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        $("loginError").textContent = "Аккаунт не найден.";
+        return;
+      }
+
+      const data = snap.data();
+      const hash = await sha256(pass);
+      if (data.passwordHash !== hash) {
+        $("loginError").textContent = "Неверный пароль.";
+        return;
+      }
+
+      currentSession = { nickname: nick, role: data.role || "player", isAdmin: Boolean(data.isAdmin) };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+      $("authModal").classList.remove("open");
+      syncAuthUI();
+      showToast("Добро пожаловать в LAST SIGNAL.");
+    });
+
+    $("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(SESSION_KEY);
+      currentSession = null;
+      syncAuthUI();
+      showToast("Вы вышли из аккаунта.");
+    });
+
+    $("adminToggleBtn").addEventListener("click", () => {
+      const panel = $("adminPanel");
+      panel.style.display = panel.style.display === "none" ? "block" : "none";
+    });
+
+    $("saveSettingsBtn").addEventListener("click", async () => {
+      if (!isAdminUser(currentSession)) return;
+      const dtVal = $("adminEventDate").value;
+      const pointVal = $("adminMeetingPoint").value.trim() || "Не указано";
+      const ts = dtVal ? new Date(dtVal).getTime() : Date.now() + 86400000;
+      await setDoc(settingsDoc, { eventTimestamp: ts, meetingPoint: pointVal }, { merge: true });
+      showToast("Настройки сохранены.");
+    });
+
+    $("startQuestBtn").addEventListener("click", () => $("questModal").classList.add("open"));
+    $("closeQuestModal").addEventListener("click", () => $("questModal").classList.remove("open"));
+
+    // Кик с подтверждением
+    $("cancelKickBtn").addEventListener("click", () => {
+      pendingKickNick = null;
+      $("kickModal").classList.remove("open");
+    });
+
+    $("confirmKickBtn").addEventListener("click", async () => {
+      if (!pendingKickNick || !isAdminUser(currentSession)) return;
+      await deleteDoc(doc(db, "players", pendingKickNick));
+      showToast(`Игрок ${pendingKickNick} кикнут.`);
+      pendingKickNick = null;
+      $("kickModal").classList.remove("open");
+    });
+
+    // Подписка на игроков в реальном времени
+    onSnapshot(playersCol, (snap) => {
+      const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      const players = allDocs.filter((p) => !isAdminUser(p));
+
+      // Авторазлогин, если текущего игрока кикнули
+      if (currentSession && !isAdminUser(currentSession)) {
+        const stillExists = players.some((p) => p.nickname === currentSession.nickname);
+        if (!stillExists) {
+          localStorage.removeItem(SESSION_KEY);
+          currentSession = null;
+          syncAuthUI();
+          showToast("ВАС КИКНУЛИ С КВЕСТА");
+        }
+      }
+
+      $("playersCountVal").textContent = String(players.length);
+
+      const pubBody = $("publicPlayersBody");
+      if (!players.length) {
+        pubBody.innerHTML = `<tr><td colspan="3" class="muted">Пока никто не зарегистрировался.</td></tr>`;
+      } else {
+        pubBody.innerHTML = players.map((p, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(p.nickname)}</td>
+            <td>Готов</td>
+          </tr>
+        `).join("");
+      }
+
+      const admBody = $("adminPlayersBody");
+      admBody.innerHTML = players.map((p) => `
+        <tr>
+          <td>${escapeHtml(p.nickname)}</td>
+          <td><button class="danger kick-btn" data-nick="${escapeAttr(p.nickname)}">КИКНУТЬ</button></td>
+        </tr>
+      `).join("");
+
+      admBody.querySelectorAll(".kick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pendingKickNick = btn.dataset.nick;
+          $("kickModalText").textContent = `Кикнуть игрока ${pendingKickNick} с квеста?`;
+          $("kickModal").classList.add("open");
+        });
+      });
+    });
+
+    // Подписка на настройки квеста
+    onSnapshot(settingsDoc, (snap) => {
+      if (!snap.exists()) {
+        $("meetingPointVal").textContent = "Уточняется администратором";
+        return;
+      }
+      const data = snap.data();
+      if (data.eventTimestamp) targetTimestamp = Number(data.eventTimestamp);
+      $("meetingPointVal").textContent = data.meetingPoint || "Уточняется администратором";
+      if ($("adminMeetingPoint") && document.activeElement !== $("adminMeetingPoint")) {
+        $("adminMeetingPoint").value = data.meetingPoint || "";
+      }
+    });
+
+    // Таймер
+    setInterval(() => {
+      const diff = Math.max(0, targetTimestamp - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      $("countdownVal").textContent = `${String(d).padStart(2, "0")}д:${String(h).padStart(2, "0")}ч:${String(m).padStart(2, "0")}м:${String(s).padStart(2, "0")}с`;
+    }, 1000);
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    syncAuthUI();
+  </script>
+</body>
+</html>
