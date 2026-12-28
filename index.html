@@ -50,7 +50,6 @@
       z-index: 3;
     }
 
-    /* Intro */
     #intro {
       position: fixed;
       inset: 0;
@@ -124,7 +123,6 @@
       98% { transform: translate(-2px, 0); }
     }
 
-    /* Topbar */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -153,7 +151,6 @@
     button.danger { background: #3b080d; border-color: #ff3b48; color: #ffd4d7; padding: 6px 12px; font-size: 13px; }
     button.danger:hover { background: var(--red); color: #fff; }
 
-    /* Ticker */
     .ticker {
       overflow: hidden;
       border: 1px solid var(--border);
@@ -175,7 +172,6 @@
       100% { transform: translateX(-100%); }
     }
 
-    /* Cards & Grid */
     .card {
       background: linear-gradient(180deg, rgba(25, 13, 16, 0.92), rgba(12, 7, 9, 0.96));
       border: 1px solid var(--border);
@@ -194,15 +190,12 @@
       background: rgba(255, 30, 45, 0.08);
       line-height: 1.6;
     }
-
     .stat-val { font-size: 26px; font-weight: 800; color: var(--red); margin-top: 6px; }
 
-    /* Table */
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
     th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid rgba(255, 30, 45, 0.18); }
     th { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -227,7 +220,7 @@
 
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
-    .field input, .field textarea {
+    .field input {
       width: 100%;
       background: #090506;
       border: 1px solid var(--border);
@@ -255,7 +248,6 @@
   </style>
 </head>
 <body>
-  <!-- Вступительная анимация -->
   <div id="intro">
     <div class="pulse-ring"></div>
     <div class="intro-sub">Входящий пакет данных</div>
@@ -283,11 +275,10 @@
       </div>
     </div>
 
-    <!-- Описание квеста (активно после входа/регистрации) -->
     <section class="card" id="questSection">
       <h1>Ближайшее мероприятие: LAST SIGNAL</h1>
       <p class="muted" id="questLockNote">
-        Войдите или зарегистрируйтесь через кнопку «Ближайшее мероприятие — LAST SIGNAL», чтобы открыть доступ к кнопке прохождения квеста.
+        Войдите или зарегистрируйтесь через Firebase Auth, чтобы открыть доступ к кнопке прохождения квеста.
       </p>
 
       <div id="questBrief" style="display:none;">
@@ -295,13 +286,12 @@
           <strong>Главная угроза — ЭКЗЕМПЛЯР-01</strong><br />
           Бывший пациент, подвергшийся эксперименту. Он реагирует на шум, свет и действия игроков. В начале его почти не видно.
         </div>
-        <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap;">
+        <div style="margin-top: 18px;">
           <button class="primary" id="startQuestBtn">ПРОЙТИ КВЕСТ</button>
         </div>
       </div>
     </section>
 
-    <!-- Таймер, место сбора и счётчик -->
     <div class="grid-2">
       <div class="card">
         <div class="muted">До старта осталось</div>
@@ -317,7 +307,6 @@
       </div>
     </div>
 
-    <!-- Публичный список участников (админы исключены) -->
     <section class="card">
       <h2>Список зарегистрированных участников</h2>
       <table>
@@ -334,12 +323,11 @@
       </table>
     </section>
 
-    <!-- Админ-панель -->
     <section class="card" id="adminPanel" style="display:none;">
       <h2>Админ-панель (ivanship999)</h2>
       <div class="grid-2" style="margin-top: 14px;">
         <div class="field">
-          <label for="adminEventDate">Дата и время старта (ISO / локально)</label>
+          <label for="adminEventDate">Дата и время старта</label>
           <input type="datetime-local" id="adminEventDate" />
         </div>
         <div class="field">
@@ -362,7 +350,6 @@
     </section>
   </div>
 
-  <!-- Модалка входа / регистрации -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <div class="tabs">
@@ -373,7 +360,7 @@
       <form id="registerForm">
         <div class="field">
           <label for="regNick">Ник в Minecraft</label>
-          <input type="text" id="regNick" required minlength="3" maxlength="20" placeholder="Steve_01" />
+          <input type="text" id="regNick" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Steve_01" />
         </div>
         <div class="field">
           <label for="regPass1">Пароль</label>
@@ -412,7 +399,6 @@
     </div>
   </div>
 
-  <!-- Модалка подтверждения кика -->
   <div class="modal-backdrop" id="kickModal">
     <div class="modal">
       <h3>Подтверждение</h3>
@@ -424,12 +410,11 @@
     </div>
   </div>
 
-  <!-- Модалка прохождения квеста -->
   <div class="modal-backdrop" id="questModal">
     <div class="modal">
       <h3>ЭКЗЕМПЛЯР-01 — ПРОТОКОЛ</h3>
       <p class="muted" style="margin: 12px 0 18px;">
-        Связь нестабильна. Не включайте лишний свет без необходимости и следите за шумом. Подключитесь к серверу квеста в указанное время.
+        Связь нестабильна. Не включайте лишний свет без необходимости и следите за шумом.
       </p>
       <button class="primary" id="closeQuestModal">Понятно</button>
     </div>
@@ -441,11 +426,17 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
     import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
       getFirestore,
       collection,
       doc,
       setDoc,
-      getDoc,
       deleteDoc,
       onSnapshot,
       serverTimestamp
@@ -462,10 +453,10 @@
     };
 
     const ADMIN_NICK = "ivanship999";
-    const ADMIN_PASS = "ivansverdlov264MP";
-    const SESSION_KEY = "last_signal_session";
+    const ADMIN_EMAIL = "ivanship999.mc@lastsignal.local";
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
     if (location.protocol.startsWith("http")) {
       try { getAnalytics(app); } catch (_) {}
@@ -474,11 +465,14 @@
     const playersCol = collection(db, "players");
     const settingsDoc = doc(db, "settings", "quest");
 
-    let currentSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    let authUser = null;
+    let latestPlayers = [];
     let targetTimestamp = Date.now() + 3 * 24 * 3600 * 1000;
-    let pendingKickNick = null;
+    let pendingKickPlayer = null;
+    let wasInRoster = false;
 
     const $ = (id) => document.getElementById(id);
+    const nickToEmail = (nick) => `${nick.trim().toLowerCase()}.mc@lastsignal.local`;
 
     function showToast(msg) {
       const t = $("toast");
@@ -488,22 +482,17 @@
       showToast._timer = setTimeout(() => t.classList.remove("show"), 3600);
     }
 
-    function isAdminUser(user) {
+    function isAdminRecord(user) {
       if (!user) return false;
       return user.isAdmin === true || user.role === "admin" || user.nickname === ADMIN_NICK;
     }
 
-    async function sha256(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-
     function syncAuthUI() {
-      const loggedIn = Boolean(currentSession?.nickname);
-      const isAdmin = isAdminUser(currentSession);
+      const loggedIn = Boolean(authUser);
+      const isAdmin = loggedIn && authUser.email === ADMIN_EMAIL;
 
       $("sessionBadge").textContent = loggedIn
-        ? (isAdmin ? `ADMIN: ${currentSession.nickname}` : `Игрок: ${currentSession.nickname}`)
+        ? (isAdmin ? `ADMIN: ${ADMIN_NICK}` : `Игрок: ${authUser.email.split(".mc@")[0]}`)
         : "Гость";
 
       $("authOpenBtn").style.display = loggedIn ? "none" : "inline-block";
@@ -512,14 +501,28 @@
 
       $("questLockNote").style.display = loggedIn ? "none" : "block";
       $("questBrief").style.display = loggedIn ? "block" : "none";
-
       if (!isAdmin) $("adminPanel").style.display = "none";
     }
 
-    // Intro -> Auth modal
+    onAuthStateChanged(auth, async (user) => {
+      authUser = user;
+      syncAuthUI();
+
+      if (user && user.email === ADMIN_EMAIL) {
+        await setDoc(doc(db, "players", user.uid), {
+          uid: user.uid,
+          nickname: ADMIN_NICK,
+          role: "admin",
+          isAdmin: true,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      }
+      renderLists();
+    });
+
     $("openEventBtn").addEventListener("click", () => {
       $("intro").classList.add("hidden");
-      if (!currentSession) $("authModal").classList.add("open");
+      if (!authUser) $("authModal").classList.add("open");
     });
 
     $("authOpenBtn").addEventListener("click", () => $("authModal").classList.add("open"));
@@ -559,22 +562,23 @@
         return;
       }
 
-      const ref = doc(db, "players", nick);
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        $("authError").textContent = "Такой ник уже зарегистрирован.";
-        return;
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, nickToEmail(nick), p1);
+        await setDoc(doc(db, "players", cred.user.uid), {
+          uid: cred.user.uid,
+          nickname: nick,
+          role: "player",
+          isAdmin: false,
+          createdAt: serverTimestamp()
+        });
+        wasInRoster = true;
+        $("authModal").classList.remove("open");
+        showToast("Регистрация в Firebase Auth прошла!");
+      } catch (err) {
+        $("authError").textContent = err.code === "auth/email-already-in-use"
+          ? "Такой ник уже зарегистрирован."
+          : (err.message || "Ошибка регистрации.");
       }
-
-      const passwordHash = await sha256(p1);
-      const userData = { nickname: nick, passwordHash, role: "player", isAdmin: false, createdAt: serverTimestamp() };
-      await setDoc(ref, userData);
-
-      currentSession = { nickname: nick, role: "player", isAdmin: false };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
-      $("authModal").classList.remove("open");
-      syncAuthUI();
-      showToast("Регистрация успешна!");
     });
 
     $("loginForm").addEventListener("submit", async (e) => {
@@ -583,42 +587,27 @@
       const nick = $("loginNick").value.trim();
       const pass = $("loginPass").value;
 
-      if (nick === ADMIN_NICK && pass === ADMIN_PASS) {
-        const adminData = { nickname: ADMIN_NICK, role: "admin", isAdmin: true, updatedAt: serverTimestamp() };
-        await setDoc(doc(db, "players", ADMIN_NICK), adminData, { merge: true });
-        currentSession = { nickname: ADMIN_NICK, role: "admin", isAdmin: true };
-        localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
+      try {
+        const cred = await signInWithEmailAndPassword(auth, nickToEmail(nick), pass);
+        const isAdmin = nick.toLowerCase() === ADMIN_NICK.toLowerCase();
+        await setDoc(doc(db, "players", cred.user.uid), {
+          uid: cred.user.uid,
+          nickname: isAdmin ? ADMIN_NICK : nick,
+          role: isAdmin ? "admin" : "player",
+          isAdmin,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        wasInRoster = !isAdmin;
         $("authModal").classList.remove("open");
-        syncAuthUI();
-        showToast("Вход в админ-аккаунт выполнен.");
-        return;
+        showToast("Вход выполнен.");
+      } catch (err) {
+        $("loginError").textContent = "Неверный ник или пароль.";
       }
-
-      const ref = doc(db, "players", nick);
-      const snap = await getDoc(ref);
-      if (!snap.exists()) {
-        $("loginError").textContent = "Аккаунт не найден.";
-        return;
-      }
-
-      const data = snap.data();
-      const hash = await sha256(pass);
-      if (data.passwordHash !== hash) {
-        $("loginError").textContent = "Неверный пароль.";
-        return;
-      }
-
-      currentSession = { nickname: nick, role: data.role || "player", isAdmin: Boolean(data.isAdmin) };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(currentSession));
-      $("authModal").classList.remove("open");
-      syncAuthUI();
-      showToast("Добро пожаловать в LAST SIGNAL.");
     });
 
-    $("logoutBtn").addEventListener("click", () => {
-      localStorage.removeItem(SESSION_KEY);
-      currentSession = null;
-      syncAuthUI();
+    $("logoutBtn").addEventListener("click", async () => {
+      wasInRoster = false;
+      await signOut(auth);
       showToast("Вы вышли из аккаунта.");
     });
 
@@ -628,7 +617,7 @@
     });
 
     $("saveSettingsBtn").addEventListener("click", async () => {
-      if (!isAdminUser(currentSession)) return;
+      if (!authUser || authUser.email !== ADMIN_EMAIL) return;
       const dtVal = $("adminEventDate").value;
       const pointVal = $("adminMeetingPoint").value.trim() || "Не указано";
       const ts = dtVal ? new Date(dtVal).getTime() : Date.now() + 86400000;
@@ -639,69 +628,61 @@
     $("startQuestBtn").addEventListener("click", () => $("questModal").classList.add("open"));
     $("closeQuestModal").addEventListener("click", () => $("questModal").classList.remove("open"));
 
-    // Кик с подтверждением
     $("cancelKickBtn").addEventListener("click", () => {
-      pendingKickNick = null;
+      pendingKickPlayer = null;
       $("kickModal").classList.remove("open");
     });
 
     $("confirmKickBtn").addEventListener("click", async () => {
-      if (!pendingKickNick || !isAdminUser(currentSession)) return;
-      await deleteDoc(doc(db, "players", pendingKickNick));
-      showToast(`Игрок ${pendingKickNick} кикнут.`);
-      pendingKickNick = null;
+      if (!pendingKickPlayer || !authUser || authUser.email !== ADMIN_EMAIL) return;
+      await deleteDoc(doc(db, "players", pendingKickPlayer.id));
+      showToast(`Игрок ${pendingKickPlayer.nickname} кикнут.`);
+      pendingKickPlayer = null;
       $("kickModal").classList.remove("open");
     });
 
-    // Подписка на игроков в реальном времени
-    onSnapshot(playersCol, (snap) => {
-      const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      const players = allDocs.filter((p) => !isAdminUser(p));
+    function renderLists() {
+      const players = latestPlayers.filter((p) => !isAdminRecord(p));
 
-      // Авторазлогин, если текущего игрока кикнули
-      if (currentSession && !isAdminUser(currentSession)) {
-        const stillExists = players.some((p) => p.nickname === currentSession.nickname);
-        if (!stillExists) {
-          localStorage.removeItem(SESSION_KEY);
-          currentSession = null;
-          syncAuthUI();
+      if (authUser && authUser.email !== ADMIN_EMAIL) {
+        const inRoster = players.some((p) => p.uid === authUser.uid || p.id === authUser.uid);
+        if (wasInRoster && !inRoster) {
+          wasInRoster = false;
+          signOut(auth);
           showToast("ВАС КИКНУЛИ С КВЕСТА");
         }
+        if (inRoster) wasInRoster = true;
       }
 
       $("playersCountVal").textContent = String(players.length);
 
       const pubBody = $("publicPlayersBody");
-      if (!players.length) {
-        pubBody.innerHTML = `<tr><td colspan="3" class="muted">Пока никто не зарегистрировался.</td></tr>`;
-      } else {
-        pubBody.innerHTML = players.map((p, idx) => `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${escapeHtml(p.nickname)}</td>
-            <td>Готов</td>
-          </tr>
-        `).join("");
-      }
+      pubBody.innerHTML = players.length
+        ? players.map((p, idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(p.nickname)}</td><td>Готов</td></tr>`).join("")
+        : `<tr><td colspan="3" class="muted">Пока никто не зарегистрировался.</td></tr>`;
 
       const admBody = $("adminPlayersBody");
       admBody.innerHTML = players.map((p) => `
         <tr>
           <td>${escapeHtml(p.nickname)}</td>
-          <td><button class="danger kick-btn" data-nick="${escapeAttr(p.nickname)}">КИКНУТЬ</button></td>
+          <td><button class="danger kick-btn" data-id="${escapeAttr(p.id)}" data-nick="${escapeAttr(p.nickname)}">КИКНУТЬ</button></td>
         </tr>
       `).join("");
 
       admBody.querySelectorAll(".kick-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          pendingKickNick = btn.dataset.nick;
-          $("kickModalText").textContent = `Кикнуть игрока ${pendingKickNick} с квеста?`;
+          pendingKickPlayer = { id: btn.dataset.id, nickname: btn.dataset.nick };
+          $("kickModalText").textContent = `Кикнуть игрока ${pendingKickPlayer.nickname} с квеста?`;
           $("kickModal").classList.add("open");
         });
       });
+    }
+
+    onSnapshot(playersCol, (snap) => {
+      latestPlayers = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderLists();
     });
 
-    // Подписка на настройки квеста
     onSnapshot(settingsDoc, (snap) => {
       if (!snap.exists()) {
         $("meetingPointVal").textContent = "Уточняется администратором";
@@ -710,12 +691,11 @@
       const data = snap.data();
       if (data.eventTimestamp) targetTimestamp = Number(data.eventTimestamp);
       $("meetingPointVal").textContent = data.meetingPoint || "Уточняется администратором";
-      if ($("adminMeetingPoint") && document.activeElement !== $("adminMeetingPoint")) {
+      if (document.activeElement !== $("adminMeetingPoint")) {
         $("adminMeetingPoint").value = data.meetingPoint || "";
       }
     });
 
-    // Таймер
     setInterval(() => {
       const diff = Math.max(0, targetTimestamp - Date.now());
       const d = Math.floor(diff / 86400000);
@@ -728,11 +708,7 @@
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
-    function escapeAttr(str) {
-      return escapeHtml(str);
-    }
-
-    syncAuthUI();
+    function escapeAttr(str) { return escapeHtml(str); }
   </script>
 </body>
 </html>
